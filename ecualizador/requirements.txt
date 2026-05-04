@@ -1,0 +1,7 @@
+pydub
+numpy
+matplotlib
+ffmpeg-normalize
+mutagen
+tqdm
+ffmpeg-progress-yield
