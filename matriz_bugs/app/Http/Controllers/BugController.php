@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Bug;
+use App\Notifications\BugActualizadoNotification;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 class BugController extends Controller
 {
@@ -63,19 +66,29 @@ class BugController extends Controller
     }
 
     // 4. Actualiza el status del bug de manera asíncrona
-    public function update(Request $request, int $id)
+     public function update(Request $request, int $id)
     {
         $request->validate([
             'status' => 'required|in:Nuevo,En Proceso,Resuelto',
         ]);
 
         $bug = Bug::findOrFail($id);
+        $estadoAnterior = $bug->status;
         $bug->status = $request->status;
         $bug->save();
+
+        // LÓGICA DE NOTIFICACIÓN: Avisar a los demás del cambio de estado
+        $mensaje = "El estado cambió de '{$estadoAnterior}' a '{$bug->status}'";
+      $usuariosANotificar = User::where('id', '!=', Auth::id())->get();
+    
+        foreach ($usuariosANotificar as $user) {
+            $user->notify(new BugActualizadoNotification($bug, $mensaje));
+        }
 
         return response()->json([
             'success' => true,
             'status' => $bug->status,
         ]);
     }
+    
 }

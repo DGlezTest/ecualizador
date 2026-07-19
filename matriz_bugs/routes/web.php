@@ -1,8 +1,10 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BugController; // <-- Importamos tu controlador
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController; // <-- Importamos tu controlador de usuarios
 
 // Pantalla de bienvenida (la que tiene los botones de Login/Register)
 Route::get('/', function () {
@@ -23,12 +25,23 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // Tus rutas de la Matriz de Bugs (¡Añadidas aquí adentro!)
-    Route::get('/bug', [BugController::class, 'index'])->name('bug.index');
-    Route::get('/', [BugController::class, 'create'])->name('bug.create');
+    Route::get('/', [BugController::class, 'index'])->name('bug.index');
+    Route::get('/bug/create', [BugController::class, 'create'])->name('bug.create');
     Route::post('/bug', [BugController::class, 'store'])->name('bug.store');
 
-    Route::patch('/bug/{bug}', [BugController::class, 'update'])->name('bug.updateStatus');
+    // Rutas para la gestión de usuarios
+    Route::get('/usuarios', [UserController::class, 'index'])->name('usuarios.index');
+    Route::post('/usuarios', [UserController::class, 'store'])->name('usuarios.store');
 
+   // Ruta para limpiar/leer las notificaciones vía AJAX
+    Route::post('/notificaciones/leer', function() {
+        \Illuminate\Support\Facades\Auth::user()->unreadNotifications->markAsRead();
+        return response()->json(['success' => true]);
+    })->name('notifications.read');
+
+    Route::patch('/bug/{bug}', [BugController::class, 'update'])
+    ->name('bug.updateStatus')
+    ->where('bug', '[0-9]+');
 });
 
 require __DIR__.'/auth.php';
