@@ -1,10 +1,14 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\TestCaseController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\BugController; // <-- Importamos tu controlador
+use App\Http\Controllers\BugController; 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\UserController; // <-- Importamos tu controlador de usuarios
+use App\Http\Controllers\UserController; 
+
+// Rutas para la Matriz de Pruebas
+Route::resource('test-cases', TestCaseController::class);
 
 // Pantalla de bienvenida (la que tiene los botones de Login/Register)
 Route::get('/', function () {
