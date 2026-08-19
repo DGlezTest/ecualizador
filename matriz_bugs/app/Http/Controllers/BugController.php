@@ -41,7 +41,8 @@ class BugController extends Controller
             'titulo' => 'required|string|max:255',
             'pasos_reproducir' => 'required|string',
             'link' => 'nullable|url|max:255',
-            'evidencia' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'evidencia' => 'nullable|file|mimes:jpg,jpeg,png,pdf,mp4,mov|max:51200',
+            'status' => 'required|string'
         ]);
 
         $bug = new Bug();
